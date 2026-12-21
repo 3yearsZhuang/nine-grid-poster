@@ -153,8 +153,8 @@
     /* The stage is the query container: every child sizes in cqw so the poster scales as one piece.
        The top padding leaves a clear strip for the fixed toolbar, so controls never cover the title. */
     .stage {
-      width: min(1120px, 92vw, calc((100vh - 66px) * 1.04));
-      width: min(1120px, 92vw, calc((100svh - 66px) * 1.04));
+      width: min(1120px, 92vw, calc((100vh - 66px) * .985));
+      width: min(1120px, 92vw, calc((100svh - 66px) * .985));
       container-type: inline-size;
     }
 
@@ -449,6 +449,90 @@
       pointer-events: none;
       text-shadow: 0 1px .25cqw rgba(16, 8, 38, .48), 0 .18cqw .6cqw rgba(10, 5, 28, .32);
       transition: background-color .2s ease, outline-color .2s ease, box-shadow .25s ease;
+    }
+
+    /* ---------- Caption under each card (曲名 / 曲师) ---------- */
+    .cell {
+      position: relative;
+      min-width: 0;
+    }
+
+    .cap {
+      margin-top: 1.05cqw;
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 1.6cqw;
+      line-height: 1.3;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+
+    .cap-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .55cqw;
+      min-width: 0;
+    }
+
+    .cap-tag {
+      font-size: max(8px, 1.02cqw);
+      font-weight: 700;
+      line-height: 1.4;
+      color: rgba(255, 205, 230, .88);
+      padding: .1cqw .6cqw;
+      border: 1px solid rgba(255, 170, 210, .38);
+      border-radius: 2cqw;
+      background: rgba(20, 10, 44, .38);
+      white-space: nowrap;
+      text-shadow: 0 .1cqw .3cqw rgba(10, 5, 28, .4);
+    }
+
+    .cap-val {
+      font-size: max(10px, 1.5cqw);
+      font-weight: 700;
+      white-space: nowrap;
+      border-radius: .22em;
+      outline: 1.5px dashed transparent;
+      outline-offset: .14em;
+      text-shadow: 0 .1cqw .4cqw rgba(10, 5, 28, .55);
+      pointer-events: none;
+      transition: background-color .2s ease, outline-color .2s ease, box-shadow .25s ease;
+    }
+
+    .cap-val--name { color: #fff; letter-spacing: .01em; }
+    .cap-val--artist { color: #ffc9df; font-weight: 600; }
+
+    body:not(.editing) .cap.is-empty { opacity: 0; }
+
+    body:not(.editing) .cap-item:has(.cap-val:empty) { display: none; }
+
+    body.editing .cap { pointer-events: auto; }
+
+    body.editing .cap-val {
+      cursor: text;
+      pointer-events: auto;
+      outline-color: rgba(255, 220, 238, .68);
+      background: rgba(14, 8, 36, .2);
+      caret-color: #ff7fb4;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    body.editing .cap-val:hover { background: rgba(18, 10, 44, .5); }
+
+    body.editing .cap-val:focus {
+      outline: 2px solid #ffd0e7;
+      background: rgba(16, 9, 40, .72);
+      box-shadow: 0 0 0 .18cqw rgba(255, 140, 188, .26), 0 .4cqw 1.3cqw rgba(6, 3, 20, .45);
+    }
+
+    body.editing .cap-val:empty { min-width: 2.4em; }
+
+    body.editing .cap-val:empty::before {
+      content: attr(data-ph);
+      opacity: .42;
+      font-weight: 500;
     }
 
     .card-num {
@@ -1288,7 +1372,8 @@
         <section class="grid" aria-label="九宫格图片墙">
 
           <!-- 01 -->
-          <article class="card" data-index="0" style="--i:0" aria-labelledby="slot-label-0">
+          <div class="cell">
+<article class="card" data-index="0" style="--i:0" aria-labelledby="slot-label-0">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1318,8 +1403,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="0">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-0" data-ph="输入曲名" aria-label="第1格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-0" data-ph="输入曲师" aria-label="第1格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 02 -->
-          <article class="card" data-index="1" style="--i:1" aria-labelledby="slot-label-1">
+          <div class="cell">
+<article class="card" data-index="1" style="--i:1" aria-labelledby="slot-label-1">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1349,8 +1447,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="1">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-1" data-ph="输入曲名" aria-label="第2格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-1" data-ph="输入曲师" aria-label="第2格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 03 -->
-          <article class="card" data-index="2" style="--i:2" aria-labelledby="slot-label-2">
+          <div class="cell">
+<article class="card" data-index="2" style="--i:2" aria-labelledby="slot-label-2">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1380,8 +1491,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="2">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-2" data-ph="输入曲名" aria-label="第3格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-2" data-ph="输入曲师" aria-label="第3格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 04 -->
-          <article class="card" data-index="3" style="--i:3" aria-labelledby="slot-label-3">
+          <div class="cell">
+<article class="card" data-index="3" style="--i:3" aria-labelledby="slot-label-3">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1411,8 +1535,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="3">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-3" data-ph="输入曲名" aria-label="第4格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-3" data-ph="输入曲师" aria-label="第4格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 05 -->
-          <article class="card" data-index="4" style="--i:4" aria-labelledby="slot-label-4">
+          <div class="cell">
+<article class="card" data-index="4" style="--i:4" aria-labelledby="slot-label-4">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1442,8 +1579,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="4">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-4" data-ph="输入曲名" aria-label="第5格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-4" data-ph="输入曲师" aria-label="第5格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 06 -->
-          <article class="card" data-index="5" style="--i:5" aria-labelledby="slot-label-5">
+          <div class="cell">
+<article class="card" data-index="5" style="--i:5" aria-labelledby="slot-label-5">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1473,8 +1623,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="5">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-5" data-ph="输入曲名" aria-label="第6格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-5" data-ph="输入曲师" aria-label="第6格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 07 -->
-          <article class="card" data-index="6" style="--i:6" aria-labelledby="slot-label-6">
+          <div class="cell">
+<article class="card" data-index="6" style="--i:6" aria-labelledby="slot-label-6">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1504,8 +1667,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="6">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-6" data-ph="输入曲名" aria-label="第7格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-6" data-ph="输入曲师" aria-label="第7格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 08 -->
-          <article class="card" data-index="7" style="--i:7" aria-labelledby="slot-label-7">
+          <div class="cell">
+<article class="card" data-index="7" style="--i:7" aria-labelledby="slot-label-7">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1535,8 +1711,21 @@
             </button>
           </article>
 
+            <div class="cap" data-index="7">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-7" data-ph="输入曲名" aria-label="第8格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-7" data-ph="输入曲师" aria-label="第8格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
+
           <!-- 09 -->
-          <article class="card" data-index="8" style="--i:8" aria-labelledby="slot-label-8">
+          <div class="cell">
+<article class="card" data-index="8" style="--i:8" aria-labelledby="slot-label-8">
             <div class="card-media"><img class="card-img" alt="" draggable="false" decoding="async"></div>
             <div class="card-shade" aria-hidden="true"></div>
             <div class="card-content">
@@ -1565,6 +1754,18 @@
               </span>
             </button>
           </article>
+
+            <div class="cap" data-index="8">
+              <span class="cap-item">
+                <span class="cap-tag">曲名</span>
+                <span class="cap-val cap-val--name" id="cap-name-8" data-ph="输入曲名" aria-label="第9格的曲名备注"></span>
+              </span>
+              <span class="cap-item">
+                <span class="cap-tag">曲师</span>
+                <span class="cap-val cap-val--artist" id="cap-artist-8" data-ph="输入曲师" aria-label="第9格的曲师备注"></span>
+              </span>
+            </div>
+          </div>
 
         </section>
       </div>
@@ -1618,6 +1819,7 @@
 
       const MAX_TITLE_CHARS = 18;
       const MAX_LABEL_CHARS = 10;
+      const MAX_CAP_CHARS = 14;
       const HEART_GLYPH = '♥';
       const SYMBOL_GLYPH_RE = /[\p{Extended_Pictographic}\u2605\u2606\u2661\u2764\u2726\u2727\u2728]/u;
 
@@ -1635,6 +1837,10 @@
       const hitBtns = cards.map((card) => card.querySelector('.card-hit'));
       const toolBtnsList = cards.map((card) => Array.from(card.querySelectorAll('.tool-btn')));
       const cardNums = cards.map((card) => card.querySelector('.card-num'));
+
+      const capEls = Array.from(document.querySelectorAll('.cap'));
+      const capNameEls = capEls.map((cap) => cap.querySelector('.cap-val--name'));
+      const capArtistEls = capEls.map((cap) => cap.querySelector('.cap-val--artist'));
 
       const titleEl = document.getElementById('page-title');
       const titleViewEl = document.getElementById('titleView');
@@ -1679,6 +1885,8 @@
       let committedTitle = DEFAULT_TITLE;
       const DEFAULT_LABELS = labelEls.map((el) => cleanEditable(el.textContent, MAX_LABEL_CHARS));
       const committedLabels = DEFAULT_LABELS.slice();
+      const committedCapNames = new Array(cards.length).fill('');
+      const committedCapArtists = new Array(cards.length).fill('');
 
       /* =========================================================
        *  State
@@ -1701,6 +1909,18 @@
 
       const isImageData = (value) => typeof value === 'string' && /^data:image\/[a-z0-9.+-]+;base64,/i.test(value);
       const getLabel = (index) => cleanEditable(labelEls[index].textContent, MAX_LABEL_CHARS) || committedLabels[index] || DEFAULT_LABELS[index];
+      const getCapName = (index) => cleanEditable(capNameEls[index].textContent, MAX_CAP_CHARS) || committedCapNames[index];
+      const getCapArtist = (index) => cleanEditable(capArtistEls[index].textContent, MAX_CAP_CHARS) || committedCapArtists[index];
+
+      function syncCap(index) {
+        if (!capEls[index]) return;
+        const empty = !getCapName(index) && !getCapArtist(index);
+        capEls[index].classList.toggle('is-empty', empty);
+      }
+
+      function syncAllCaps() {
+        cards.forEach((_, index) => syncCap(index));
+      }
 
       function userError(message) {
         const error = new Error(message);
@@ -1723,7 +1943,9 @@
       }
 
       function maxForKind(kind) {
-        return kind === 'title' ? MAX_TITLE_CHARS : MAX_LABEL_CHARS;
+        if (kind === 'title') return MAX_TITLE_CHARS;
+        if (kind === 'label') return MAX_LABEL_CHARS;
+        return MAX_CAP_CHARS;
       }
 
       function getTitleValue() {
@@ -1793,14 +2015,20 @@
       function readTextState() {
         const title = getTitleValue();
         const labels = labelEls.map((el, index) => cleanEditable(el.textContent, MAX_LABEL_CHARS) || committedLabels[index] || DEFAULT_LABELS[index]);
-        return { title, labels };
+        const captions = cards.map((_, index) => ({
+          name: getCapName(index),
+          artist: getCapArtist(index)
+        }));
+        return { title, labels, captions };
       }
 
       function saveState() {
         const text = readTextState();
         const hasImages = images.some(Boolean);
+        const hasCaps = text.captions.some((cap) => cap.name || cap.artist);
         const pristine = text.title === DEFAULT_TITLE
-          && text.labels.every((label, index) => label === DEFAULT_LABELS[index]);
+          && text.labels.every((label, index) => label === DEFAULT_LABELS[index])
+          && !hasCaps;
 
         if (!hasImages && !backgroundData && pristine) {
           try {
@@ -1811,9 +2039,10 @@
         }
 
         const payload = {
-          version: 3,
+          version: 4,
           title: text.title,
           labels: text.labels,
+          captions: text.captions,
           background: backgroundData,
           images: images.slice()
         };
@@ -1869,7 +2098,7 @@
           });
           migrated = true;
         } else if (saved && typeof saved === 'object') {
-          if (saved.version !== 3) migrated = true;
+          if (saved.version !== 4) migrated = true;
 
           let restoredTitle = '';
           if (typeof saved.title === 'string') {
@@ -1895,6 +2124,18 @@
             });
           }
 
+          if (Array.isArray(saved.captions)) {
+            saved.captions.slice(0, cards.length).forEach((cap, index) => {
+              if (!cap || typeof cap !== 'object') return;
+              const name = cleanEditable(cap.name, MAX_CAP_CHARS);
+              const artist = cleanEditable(cap.artist, MAX_CAP_CHARS);
+              capNameEls[index].textContent = name;
+              committedCapNames[index] = name;
+              capArtistEls[index].textContent = artist;
+              committedCapArtists[index] = artist;
+            });
+          }
+
           if (isImageData(saved.background)) applyBackground(saved.background);
 
           if (Array.isArray(saved.images)) {
@@ -1910,6 +2151,7 @@
         }
 
         fitAll();
+        syncAllCaps();
         cards.forEach((_, index) => syncCard(index));
         if (migrated) saveState();
       }
@@ -2288,7 +2530,9 @@
        * ========================================================= */
       const editables = [
         { el: titleInputEl, kind: 'title', index: 0 },
-        ...labelEls.map((el, index) => ({ el, kind: 'label', index }))
+        ...labelEls.map((el, index) => ({ el, kind: 'label', index })),
+        ...capNameEls.map((el, index) => ({ el, kind: 'capName', index })),
+        ...capArtistEls.map((el, index) => ({ el, kind: 'capArtist', index }))
       ];
 
       function placeCaretAtEnd(el) {
@@ -2356,9 +2600,11 @@
         }
         if (kind === 'title') {
           fitTitle();
-        } else {
+        } else if (kind === 'label') {
           fitLabel(index);
           syncCard(index);
+        } else {
+          syncCap(index);
         }
         scheduleSave();
       }
@@ -2373,12 +2619,19 @@
           if (el.textContent !== clean) el.textContent = clean;
           renderTitleView(committedTitle);
           fitTitle();
-        } else {
+        } else if (kind === 'label') {
           if (!clean) clean = committedLabels[index] || DEFAULT_LABELS[index];
           committedLabels[index] = clean;
           if (el.textContent !== clean) el.textContent = clean;
           fitLabel(index);
           syncCard(index);
+        } else {
+          // 曲名 / 曲师备注：允许为空，空值即不显示
+          const isName = kind === 'capName';
+          if (isName) committedCapNames[index] = clean;
+          else committedCapArtists[index] = clean;
+          if (el.textContent !== clean) el.textContent = clean;
+          syncCap(index);
         }
         flushSave();
       }
@@ -2474,14 +2727,14 @@
 
         editBtn.classList.toggle('is-active', on);
         editBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        editBtn.setAttribute('aria-label', on ? '完成文字编辑并保存' : '编辑大标题和栏目标题');
+        editBtn.setAttribute('aria-label', on ? '完成文字编辑并保存' : '编辑大标题、栏目标题和曲名曲师备注');
         setBtnText(editBtn, on ? '完成编辑' : '编辑文字', on ? '完成' : '文字');
 
         cards.forEach((_, index) => syncCard(index));
         fitAll();
 
         if (on) {
-          showToast('点击大标题或栏目标题即可修改', 'success');
+          showToast('点击大标题、栏目标题或卡片下方备注即可修改', 'success');
         } else {
           flushSave();
           editBtn.focus({ preventScroll: true });
@@ -2936,7 +3189,7 @@
       }
 
       function drawPosterCard(ctx, opts) {
-        const { x, y, w, h, index, label, img, glassLayer, u } = opts;
+        const { x, y, w, h, index, label, img, glassLayer, u, capName = '', capArtist = '', capH = 0 } = opts;
         const bw = .19 * u;
         const radius = 1.95 * u;
 
@@ -3079,6 +3332,39 @@
         const noteH = 2.98 * u;
         const noteW = noteH * 28 / 38;
         drawPosterNote(ctx, x + w - 1.75 * u - noteW, y + h - 1.7 * u - noteH, noteH);
+
+        // Caption (曲名 / 曲师) under the card
+        if (capH > 0 && (capName || capArtist)) {
+          const capFs = 1.5 * u;
+          const sep = ' · ';
+          const parts = [];
+          if (capName) parts.push({ text: capName, color: '#ffffff', weight: 800 });
+          if (capName && capArtist) parts.push({ text: sep, color: 'rgba(255,201,223,.75)', weight: 500 });
+          if (capArtist) parts.push({ text: capArtist, color: '#ffc9df', weight: 600 });
+
+          ctx.save();
+          const capSpacing = .012 * capFs;
+          setCanvasFont(ctx, parts[0].weight, capFs, capSpacing);
+          const totalW = parts.reduce((sum, part) => {
+            setCanvasFont(ctx, part.weight, capFs, capSpacing);
+            return sum + ctx.measureText(part.text).width;
+          }, 0);
+
+          let cx = x + (w - totalW) / 2;
+          const capCy = y + h + capH * .52;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(10, 5, 28, .5)';
+          ctx.shadowBlur = .4 * u;
+          ctx.shadowOffsetY = .08 * u;
+          parts.forEach((part) => {
+            setCanvasFont(ctx, part.weight, capFs, capSpacing);
+            ctx.fillStyle = part.color;
+            ctx.fillText(part.text, cx, capCy);
+            cx += ctx.measureText(part.text).width;
+          });
+          ctx.restore();
+        }
       }
 
       async function buildPoster() {
@@ -3099,11 +3385,13 @@
         const padX = 4.1 * u;
         const gridW = 91.8 * u;
         const gap = 2.2 * u;
+        const capH = 3.1 * u;
         const cardW = (gridW - gap * 2) / 3;
         const cardH = cardW / 1.22;
         const titleLineH = 6.6 * 1.06 * u;
         const gridTop = 3.0 * u + titleLineH + 1.5 * u + .62 * u + 2.28 * u;
-        const gridH = cardH * 3 + gap * 2;
+        const rowPitch = cardH + gap + capH;
+        const gridH = cardH * 3 + (gap + capH) * 2;
         const H = Math.round(gridTop + gridH + 4.2 * u);
 
         const canvas = document.createElement('canvas');
@@ -3161,12 +3449,16 @@
           const row = Math.floor(index / 3);
           const col = index % 3;
           const x = padX + col * (cardW + gap);
-          const y = gridTop + row * (cardH + gap);
+          const y = gridTop + row * (cardH + gap + capH);
+          const cap = text.captions[index] || { name: '', artist: '' };
           drawPosterCard(ctx, {
             x, y, w: cardW, h: cardH,
             index, label: text.labels[index],
             img: cardImages[index] || null,
-            glassLayer, u
+            glassLayer, u,
+            capName: cap.name,
+            capArtist: cap.artist,
+            capH
           });
         }
 
@@ -3237,6 +3529,7 @@
       restoreState();
       titleInputEl.textContent = committedTitle;
       renderTitleView(committedTitle);
+      syncAllCaps();
       updateToolbar();
       fitAll();
 
