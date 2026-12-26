@@ -390,6 +390,38 @@
     .card.has-image .card-shade { opacity: 1; }
 
     .card-content,
+    .card-link {
+      position: absolute;
+      right: 1.75cqw;
+      bottom: 1.7cqw;
+      z-index: 5;
+      display: block;
+      margin: 0;
+      padding: .35cqw;
+      border: 0;
+      border-radius: .8cqw;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .card-link:hover .card-note { transform: scale(1.08) rotate(-4deg); }
+    .card-link:active .card-note { transform: scale(.94); }
+    .card-link:focus-visible {
+      outline: .22cqw solid #ffd0e7;
+      outline-offset: .1cqw;
+    }
+
+    /* Linked state: warmer glow so the icon hints it will jump somewhere */
+    .card-link.has-url .card-note {
+      opacity: 1;
+      filter:
+        drop-shadow(0 .16cqw .42cqw rgba(18, 8, 40, .42))
+        drop-shadow(0 0 .55cqw rgba(255, 150, 200, .65));
+    }
+
     .card-note {
       pointer-events: none;
       z-index: 4;
@@ -549,9 +581,7 @@
     }
 
     .card-note {
-      position: absolute;
-      right: 1.75cqw;
-      bottom: 1.7cqw;
+      display: block;
       height: 2.98cqw;
       width: auto;
       opacity: .95;
@@ -998,6 +1028,107 @@
       transition: opacity .25s ease, transform .3s cubic-bezier(.2, .7, .2, 1), visibility 0s;
     }
 
+    /* ---------- Link dialog (music/video URL editor) ---------- */
+    .link-dialog[hidden] { display: none; }
+
+    .link-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(9, 5, 24, .62);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      animation: posterIn .22s ease;
+    }
+
+    .link-dialog__card {
+      width: min(420px, 100%);
+      padding: 22px 24px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 227, 242, .35);
+      background: linear-gradient(160deg, #241543 0%, #1a0f34 100%);
+      box-shadow: 0 18px 50px rgba(5, 2, 16, .55), 0 0 0 1px rgba(255, 255, 255, .05) inset;
+    }
+
+    .link-dialog__title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .02em;
+    }
+
+    .link-dialog__slot {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 201, 223, .85);
+    }
+
+    .link-dialog__input {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 170, 210, .4);
+      background: rgba(11, 6, 28, .75);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .link-dialog__input:focus {
+      border-color: #ffd0e7;
+      box-shadow: 0 0 0 3px rgba(255, 140, 188, .22);
+    }
+
+    .link-dialog__input::placeholder { color: rgba(255, 255, 255, .35); }
+
+    .link-dialog__hint {
+      margin: 8px 0 0;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .45);
+    }
+
+    .link-dialog__actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .link-dialog__btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 170, 210, .35);
+      background: rgba(255, 255, 255, .06);
+      color: #ffd7e9;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+    }
+
+    .link-dialog__btn:hover { background: rgba(255, 255, 255, .12); }
+    .link-dialog__btn:active { transform: scale(.96); }
+
+    .link-dialog__btn--primary {
+      border-color: rgba(255, 140, 190, .6);
+      background: linear-gradient(140deg, #ff6ba8 0%, #e0447f 100%);
+      color: #fff;
+    }
+
+    .link-dialog__btn--primary:hover { background: linear-gradient(140deg, #ff7fb4 0%, #ea4f89 100%); }
+
     .file-input {
       position: fixed;
       left: -9999px;
@@ -1183,9 +1314,12 @@
         text-shadow: 0 1px 3px rgba(12, 6, 30, .55);
       }
 
-      .card-note {
+      .card-link {
         right: 2.2cqw;
         bottom: 2.25cqw;
+      }
+
+      .card-note {
         height: max(14px, 4.55cqw);
       }
 
@@ -1383,7 +1517,7 @@
               </div>
               <span class="card-num" aria-hidden="true">01</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="0" aria-label="打开「第1格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的风格」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的风格」的图片">移除</button>
@@ -1427,7 +1561,7 @@
               </div>
               <span class="card-num" aria-hidden="true">02</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="1" aria-label="打开「第2格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的专辑」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的专辑」的图片">移除</button>
@@ -1471,7 +1605,7 @@
               </div>
               <span class="card-num" aria-hidden="true">03</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="2" aria-label="打开「第3格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的加长」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的加长」的图片">移除</button>
@@ -1515,7 +1649,7 @@
               </div>
               <span class="card-num" aria-hidden="true">04</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="3" aria-label="打开「第4格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的remix」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的remix」的图片">移除</button>
@@ -1559,7 +1693,7 @@
               </div>
               <span class="card-num" aria-hidden="true">05</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="4" aria-label="打开「第5格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的单曲」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的单曲」的图片">移除</button>
@@ -1603,7 +1737,7 @@
               </div>
               <span class="card-num" aria-hidden="true">06</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="5" aria-label="打开「第6格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的同人曲」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的同人曲」的图片">移除</button>
@@ -1647,7 +1781,7 @@
               </div>
               <span class="card-num" aria-hidden="true">07</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="6" aria-label="打开「第7格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的MV」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的MV」的图片">移除</button>
@@ -1691,7 +1825,7 @@
               </div>
               <span class="card-num" aria-hidden="true">08</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="7" aria-label="打开「第8格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的往年老曲」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的往年老曲」的图片">移除</button>
@@ -1735,7 +1869,7 @@
               </div>
               <span class="card-num" aria-hidden="true">09</span>
             </div>
-            <svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
+            <button type="button" class="card-link" data-index="8" aria-label="打开「第9格」的音乐/视频链接" title="音乐/视频链接"><svg class="card-note" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg></button>
             <div class="card-tools" inert>
               <button type="button" class="tool-btn" data-action="replace" aria-label="更换「最喜欢的曲师」的图片">更换</button>
               <button type="button" class="tool-btn" data-action="remove" aria-label="移除「最喜欢的曲师」的图片">移除</button>
@@ -1797,10 +1931,25 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" data-type="success"></div>
 
+  <div class="link-dialog" id="linkDialog" hidden>
+    <div class="link-dialog__card" role="dialog" aria-modal="true" aria-labelledby="linkDialogTitle">
+      <p class="link-dialog__title" id="linkDialogTitle">设置音乐/视频链接</p>
+      <p class="link-dialog__slot" id="linkDialogSlot"></p>
+      <input type="url" id="linkDialogInput" class="link-dialog__input"
+             placeholder="粘贴 Bilibili / 网易云 / YouTube 等链接" autocomplete="off" spellcheck="false" maxlength="300">
+      <p class="link-dialog__hint">留空并保存即可移除链接</p>
+      <div class="link-dialog__actions">
+        <button type="button" class="link-dialog__btn" id="linkDialogCancel">取消</button>
+        <button type="button" class="link-dialog__btn" id="linkDialogClear">清除</button>
+        <button type="button" class="link-dialog__btn link-dialog__btn--primary" id="linkDialogSave">保存</button>
+      </div>
+    </div>
+  </div>
+
   <input type="file" id="fileInput" class="file-input" accept="image/*" tabindex="-1" aria-hidden="true">
   <input type="file" id="bgInput" class="file-input" accept="image/*" tabindex="-1" aria-hidden="true">
 
-  <script>
+      <script>
     (() => {
       'use strict';
 
@@ -1819,7 +1968,8 @@
 
       const MAX_TITLE_CHARS = 18;
       const MAX_LABEL_CHARS = 10;
-      const MAX_CAP_CHARS = 14;
+      const MAX_CAP_CHARS = 20;
+      const MAX_URL_CHARS = 300;
       const HEART_GLYPH = '♥';
       const SYMBOL_GLYPH_RE = /[\p{Extended_Pictographic}\u2605\u2606\u2661\u2764\u2726\u2727\u2728]/u;
 
@@ -1841,6 +1991,7 @@
       const capEls = Array.from(document.querySelectorAll('.cap'));
       const capNameEls = capEls.map((cap) => cap.querySelector('.cap-val--name'));
       const capArtistEls = capEls.map((cap) => cap.querySelector('.cap-val--artist'));
+      const linkBtns = cards.map((card) => card.querySelector('.card-link'));
 
       const titleEl = document.getElementById('page-title');
       const titleViewEl = document.getElementById('titleView');
@@ -1887,6 +2038,7 @@
       const committedLabels = DEFAULT_LABELS.slice();
       const committedCapNames = new Array(cards.length).fill('');
       const committedCapArtists = new Array(cards.length).fill('');
+      const committedLinks = new Array(cards.length).fill('');
 
       /* =========================================================
        *  State
@@ -1911,6 +2063,15 @@
       const getLabel = (index) => cleanEditable(labelEls[index].textContent, MAX_LABEL_CHARS) || committedLabels[index] || DEFAULT_LABELS[index];
       const getCapName = (index) => cleanEditable(capNameEls[index].textContent, MAX_CAP_CHARS) || committedCapNames[index];
       const getCapArtist = (index) => cleanEditable(capArtistEls[index].textContent, MAX_CAP_CHARS) || committedCapArtists[index];
+
+      function sanitizeUrl(raw) {
+        let url = String(raw == null ? '' : raw).trim().replace(/[\r\n\t]+/g, '').slice(0, MAX_URL_CHARS);
+        if (!url) return '';
+        if (/^https?:\/\//i.test(url)) return url;
+        // 仅放行省略协议的域名，其余协议（javascript: 等）一律拒绝
+        if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return '';
+        return `https://${url}`;
+      }
 
       function syncCap(index) {
         if (!capEls[index]) return;
@@ -2019,16 +2180,19 @@
           name: getCapName(index),
           artist: getCapArtist(index)
         }));
-        return { title, labels, captions };
+        const links = committedLinks.slice();
+        return { title, labels, captions, links };
       }
 
       function saveState() {
         const text = readTextState();
         const hasImages = images.some(Boolean);
         const hasCaps = text.captions.some((cap) => cap.name || cap.artist);
+        const hasLinks = text.links.some(Boolean);
         const pristine = text.title === DEFAULT_TITLE
           && text.labels.every((label, index) => label === DEFAULT_LABELS[index])
-          && !hasCaps;
+          && !hasCaps
+          && !hasLinks;
 
         if (!hasImages && !backgroundData && pristine) {
           try {
@@ -2043,6 +2207,7 @@
           title: text.title,
           labels: text.labels,
           captions: text.captions,
+          links: text.links,
           background: backgroundData,
           images: images.slice()
         };
@@ -2136,6 +2301,12 @@
             });
           }
 
+          if (Array.isArray(saved.links)) {
+            saved.links.slice(0, cards.length).forEach((value, index) => {
+              committedLinks[index] = sanitizeUrl(value);
+            });
+          }
+
           if (isImageData(saved.background)) applyBackground(saved.background);
 
           if (Array.isArray(saved.images)) {
@@ -2207,9 +2378,31 @@
         labelEls.forEach((_, index) => fitLabel(index));
       }
 
+      function fitCap(index) {
+        const cell = cards[index].parentElement;
+        [capNameEls[index], capArtistEls[index]].forEach((el) => {
+          el.style.fontSize = '';
+          const rect = el.getBoundingClientRect();
+          if (!rect.width) return;
+          const cellW = cell.getBoundingClientRect().width;
+          const available = cellW - Math.max(6, cellW * .05);
+          if (rect.width > available + .5) {
+            const basePx = parseFloat(window.getComputedStyle(el).fontSize);
+            if (!basePx) return;
+            const scale = Math.max(.6, available / rect.width);
+            el.style.fontSize = `${(basePx * scale).toFixed(2)}px`;
+          }
+        });
+      }
+
+      function fitCaps() {
+        cards.forEach((_, index) => fitCap(index));
+      }
+
       function fitAll() {
         fitTitle();
         fitLabels();
+        fitCaps();
       }
 
       /* =========================================================
@@ -2228,6 +2421,17 @@
         replaceBtn.setAttribute('aria-label', `更换「${label}」的图片`);
         removeBtn.setAttribute('aria-label', `移除「${label}」的图片`);
         imgs[index].alt = hasImage ? `${label}的图片` : '';
+
+        const linkBtn = linkBtns[index];
+        if (linkBtn) {
+          const hasUrl = Boolean(committedLinks[index]);
+          linkBtn.classList.toggle('has-url', hasUrl);
+          if (editing) {
+            linkBtn.setAttribute('aria-label', hasUrl ? `编辑或清除「${label}」的音乐/视频链接` : `为「${label}」设置音乐/视频链接`);
+          } else {
+            linkBtn.setAttribute('aria-label', hasUrl ? `打开「${label}」的音乐/视频链接` : `「${label}」暂无链接，编辑文字模式下点音符图标可设置`);
+          }
+        }
 
         const toolsDisabled = editing || !hasImage;
         tools.inert = toolsDisabled;
@@ -2604,6 +2808,7 @@
           fitLabel(index);
           syncCard(index);
         } else {
+          fitCap(index);
           syncCap(index);
         }
         scheduleSave();
@@ -2631,6 +2836,7 @@
           if (isName) committedCapNames[index] = clean;
           else committedCapArtists[index] = clean;
           if (el.textContent !== clean) el.textContent = clean;
+          fitCap(index);
           syncCap(index);
         }
         flushSave();
@@ -2734,7 +2940,7 @@
         fitAll();
 
         if (on) {
-          showToast('点击大标题、栏目标题或卡片下方备注即可修改', 'success');
+          showToast('点击大标题、栏目标题或卡片下方备注即可修改；点音符图标可设置链接', 'success');
         } else {
           flushSave();
           editBtn.focus({ preventScroll: true });
@@ -2742,6 +2948,80 @@
       }
 
       editBtn.addEventListener('click', () => setEditMode(!editing));
+
+      /* =========================================================
+       *  Music/video link per card (click note icon to open / edit)
+       * ========================================================= */
+      const linkDialog = document.getElementById('linkDialog');
+      const linkDialogSlot = document.getElementById('linkDialogSlot');
+      const linkDialogInput = document.getElementById('linkDialogInput');
+      const linkDialogSave = document.getElementById('linkDialogSave');
+      const linkDialogClear = document.getElementById('linkDialogClear');
+      const linkDialogCancel = document.getElementById('linkDialogCancel');
+      let linkEditIndex = null;
+
+      function openLinkEditor(index) {
+        linkEditIndex = index;
+        linkDialogSlot.textContent = `第 ${index + 1} 格 · ${getLabel(index)}`;
+        linkDialogInput.value = committedLinks[index] || '';
+        linkDialog.hidden = false;
+        linkDialogInput.focus();
+        linkDialogInput.select();
+      }
+
+      function closeLinkEditor() {
+        linkDialog.hidden = true;
+        linkDialogInput.blur();
+        linkEditIndex = null;
+      }
+
+      function saveLinkFromDialog() {
+        if (linkEditIndex === null) return;
+        const index = linkEditIndex;
+        committedLinks[index] = sanitizeUrl(linkDialogInput.value);
+        closeLinkEditor();
+        syncCard(index);
+        flushSave();
+        showToast(committedLinks[index] ? '链接已保存，点击音符图标即可跳转' : '链接已清除', 'success');
+      }
+
+      linkBtns.forEach((btn, index) => {
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          event.preventDefault();
+          if (editing) {
+            openLinkEditor(index);
+            return;
+          }
+          const url = committedLinks[index];
+          if (!url) {
+            showToast('还没有链接：点「编辑文字」后点音符图标即可设置', 'success');
+            return;
+          }
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      linkDialogSave.addEventListener('click', saveLinkFromDialog);
+      linkDialogCancel.addEventListener('click', closeLinkEditor);
+      linkDialogClear.addEventListener('click', () => {
+        if (linkEditIndex === null) return;
+        linkDialogInput.value = '';
+        saveLinkFromDialog();
+      });
+      linkDialog.addEventListener('click', (event) => {
+        if (event.target === linkDialog) closeLinkEditor();
+      });
+      linkDialogInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          saveLinkFromDialog();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeLinkEditor();
+        }
+      });
 
       /* =========================================================
        *  Drag & drop (cards)
@@ -3351,8 +3631,15 @@
           const blockH = lines.length * lineH;
           const startY = y + h + (capH - blockH) / 2 + lineH / 2;
           const centerX = x + w / 2;
+          const maxW = w * .92;
           lines.forEach((line, li) => {
             setCanvasFont(ctx, line.weight, capFs, capSpacing);
+            let fs = capFs;
+            const tw = ctx.measureText(line.text).width;
+            if (tw > maxW) {
+              fs = Math.max(capFs * .55, capFs * maxW / tw);
+              setCanvasFont(ctx, line.weight, fs, .012 * fs);
+            }
             ctx.fillStyle = line.color;
             ctx.fillText(line.text, centerX, startY + li * lineH);
           });
