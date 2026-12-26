@@ -1968,7 +1968,7 @@
 
       const MAX_TITLE_CHARS = 18;
       const MAX_LABEL_CHARS = 10;
-      const MAX_CAP_CHARS = 20;
+      const MAX_CAP_CHARS = 30;
       const MAX_URL_CHARS = 300;
       const HEART_GLYPH = '♥';
       const SYMBOL_GLYPH_RE = /[\p{Extended_Pictographic}\u2605\u2606\u2661\u2764\u2726\u2727\u2728]/u;
@@ -2389,7 +2389,7 @@
           if (rect.width > available + .5) {
             const basePx = parseFloat(window.getComputedStyle(el).fontSize);
             if (!basePx) return;
-            const scale = Math.max(.6, available / rect.width);
+            const scale = Math.max(.5, available / rect.width);
             el.style.fontSize = `${(basePx * scale).toFixed(2)}px`;
           }
         });
@@ -3637,7 +3637,7 @@
             let fs = capFs;
             const tw = ctx.measureText(line.text).width;
             if (tw > maxW) {
-              fs = Math.max(capFs * .55, capFs * maxW / tw);
+              fs = Math.max(capFs * .45, capFs * maxW / tw);
               setCanvasFont(ctx, line.weight, fs, .012 * fs);
             }
             ctx.fillStyle = line.color;
